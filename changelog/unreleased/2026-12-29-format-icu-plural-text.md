@@ -1,0 +1,1 @@
+- **ICU plural text counts (`rune-i18n`):** `LocaleFormats::format_icu` now treats plain ASCII integer `Arg::Text` (optional leading `-`) as a numeric plural count, matching `Arg::Int` branch selection and `=N` exact matches while formatting `#` with the caller's text; grouped or decimal text still selects `other` (#13449).
