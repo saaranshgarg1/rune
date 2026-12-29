@@ -530,9 +530,27 @@ fn resolve_plural<'a>(
                 (exact, cat, PluralHash::Decimal(d))
             }
         }
-        Some(Arg::Text(s) | Arg::Select(s)) => (ExactTarget::None, PluralCategory::Other, PluralHash::Str(s)),
+        Some(Arg::Text(s)) => match parse_plain_int(s) {
+            Some(n) => {
+                let (exact, cat, _) =
+                    int_plan(ExactTarget::I64(n), i128::from(n) - i128::from(offset));
+                (exact, cat, PluralHash::Str(s))
+            }
+            None => (ExactTarget::None, PluralCategory::Other, PluralHash::Str(s)),
+        },
+        Some(Arg::Select(s)) => (ExactTarget::None, PluralCategory::Other, PluralHash::Str(s)),
         None => (ExactTarget::None, PluralCategory::Other, PluralHash::Str("")),
     }
+}
+
+/// ASCII digits with an optional leading `-` only; grouped or decimal text stays ambiguous.
+#[cfg(feature = "runtime")]
+fn parse_plain_int(s: &str) -> Option<i64> {
+    let digits = s.strip_prefix('-').unwrap_or(s);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    s.parse().ok()
 }
 
 #[cfg(feature = "runtime")]

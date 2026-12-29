@@ -36,6 +36,24 @@ fn dual_plural_english_and_polish() {
 }
 
 #[test]
+fn plural_text_plain_integer_picks_plural_branch_and_exact() {
+    let en = LocaleFormats::new("en");
+    let tpl = "{count, plural, =0 {nobody} one {# person} other {# people}}";
+    assert_eq!(en.format_icu(tpl, &[("count", Arg::Text("1"))]), "1 person");
+    assert_eq!(en.format_icu(tpl, &[("count", Arg::Text("0"))]), "nobody");
+    assert_eq!(en.format_icu(tpl, &[("count", Arg::Text("2"))]), "2 people");
+    assert_eq!(en.format_icu(tpl, &[("count", Arg::Text("-1"))]), "-1 person");
+
+    // `#` keeps the caller's text, and non-integer text stays on `other`.
+    assert_eq!(en.format_icu(tpl, &[("count", Arg::Text("1.234"))]), "1.234 people");
+    assert_eq!(en.format_icu(tpl, &[("count", Arg::Text("many"))]), "many people");
+
+    let offset = "{n, plural, offset:1 =0 {none} =1 {alone} one {# more} other {# more}}";
+    assert_eq!(en.format_icu(offset, &[("n", Arg::Text("2"))]), "2 more");
+    assert_eq!(en.format_icu(offset, &[("n", Arg::Text("1"))]), "alone");
+}
+
+#[test]
 fn select_gender_and_nested_hash_inheritance() {
     let en = LocaleFormats::new("en");
     let gender_tpl = "{name} updated {gender, select, female {her} male {his} other {their}} profile";
